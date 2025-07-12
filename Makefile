@@ -6,5 +6,9 @@ build:
 run: build
 	./runme.out
 
+debug: build
+	WAYLAND_DEBUG=1 ./runme.out
+	
+
 clean:
 	rm runme.out

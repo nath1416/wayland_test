@@ -23,6 +23,7 @@ void surface_leave_handler(void *data, struct wl_surface *surface,
 void registry_global_handler(void *data, struct wl_registry *registry,
                              uint32_t name, const char *interface,
                              uint32_t version) {
+
   if (strcmp(interface, wl_compositor_interface.name) == 0) {
     compositor = wl_registry_bind(registry, name, &wl_compositor_interface, 4);
     printf("Got wl_comp\n");
@@ -44,7 +45,7 @@ const struct wl_registry_listener registry_listener = {
 
 void create_buffer() {
   // int size = 200 * 200 * 4; // bytes, explained below
-  int width = 200;
+  int width = 500;
   int height = 200;
   int stride = width * 4;
   int size = stride * height; // bytes
@@ -73,15 +74,15 @@ void create_buffer() {
       pool, offset, width, height, stride, WL_SHM_FORMAT_XRGB8888);
 
   struct wl_surface *surface = wl_compositor_create_surface(compositor);
+
   struct xdg_surface *xdg_surface =
       xdg_wm_base_get_xdg_surface(xdg_wm_base, surface);
-
   struct xdg_toplevel *xdg_toplevel = xdg_surface_get_toplevel(xdg_surface);
-
-  // buffer
 
   xdg_toplevel_set_title(xdg_toplevel, "My App");
   wl_surface_attach(surface, buffer, 0, 0);
+  // xdg_surface_ack_configure(xdg_surface, 1);
+  wl_surface_damage(surface, 0, 0, width, height);
   wl_surface_commit(surface);
 }
 void handle_ping(void *data, struct xdg_wm_base *xdg_wm_base, uint32_t serial) {
@@ -91,23 +92,22 @@ void handle_ping(void *data, struct xdg_wm_base *xdg_wm_base, uint32_t serial) {
 struct xdg_wm_base_listener wm_base_listener = {
     .ping = handle_ping,
 };
+
 int main(void) {
   struct wl_display *display = wl_display_connect(NULL);
   struct wl_registry *registry = wl_display_get_registry(display);
   wl_registry_add_listener(registry, &registry_listener, NULL);
 
-  // wait for the "initial" set of globals to appear
   wl_display_roundtrip(display);
   xdg_wm_base_add_listener(xdg_wm_base, &wm_base_listener, NULL);
 
-  // all our objects should be ready!
   if (!compositor && !shm && xdg_wm_base) {
     printf("Some required globals unavailable\n");
     return 1;
   }
   create_buffer();
 
-  while (1) {
-    wl_display_dispatch(display);
+  while (wl_display_dispatch(display) != -1) {
+   
   }
 }

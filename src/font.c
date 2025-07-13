@@ -50,7 +50,6 @@ FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
     return NULL;
   }
 
-  // Set font size in pixels (height)
   error = FT_Set_Pixel_Sizes(face, 0, font_size);
   if (error) {
     fprintf(stderr, "Failed to set pixel size\n");
@@ -69,12 +68,12 @@ FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
     error = FT_Load_Glyph(face, glyph_index, FT_LOAD_DEFAULT);
     if (error) {
       fprintf(stderr, "Failed to load glyph for '%c'\n", str[i]);
-      continue; // skip this glyph
+      continue;
     }
     error = FT_Render_Glyph(face->glyph, FT_RENDER_MODE_NORMAL);
     if (error) {
       fprintf(stderr, "Failed to render glyph for '%c'\n", str[i]);
-      continue; // skip
+      continue;
     }
 
     FT_GlyphSlot g = face->glyph;
@@ -136,10 +135,10 @@ FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
     int y_offset = max_top - g->bitmap_top;
 
     // Copy glyph bitmap buffer to string bitmap buffer
-    for (int row = 0; row < bmp->rows; row++) {
-      for (int col = 0; col < bmp->width; col++) {
-        int x = x_offset + col;
-        int y = y_offset + row;
+    for (unsigned int row = 0; row < bmp->rows; row++) {
+      for (unsigned int col = 0; col < bmp->width; col++) {
+        unsigned int x = x_offset + col;
+        unsigned int y = y_offset + row;
         if (x >= 0 && x < string_bitmap->width && y >= 0 &&
             y < string_bitmap->rows) {
           // Blend the glyph pixel into the buffer (simple overwrite, or you can

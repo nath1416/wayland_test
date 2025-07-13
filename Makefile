@@ -1,5 +1,5 @@
 CC := clang
-CFLAGS := -Wall -g $(shell pkg-config --cflags wayland-client xkbcommon freetype2)
+CFLAGS := -Wall -Wextra -g $(shell pkg-config --cflags wayland-client xkbcommon freetype2)
 LIBS := $(shell pkg-config --libs wayland-client xkbcommon freetype2)
 
 OUT := runme.out

@@ -7,10 +7,10 @@
 #include <stdlib.h>
 
 typedef struct ui_element {
-  int32_t start_x;
-  int32_t start_y;
-  int32_t end_x;
-  int32_t end_y;
+  uint32_t start_x;
+  uint32_t start_y;
+  uint32_t end_x;
+  uint32_t end_y;
   uint32_t color;
   bool has_buffer;
   uint32_t *buffer;

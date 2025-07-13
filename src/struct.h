@@ -15,8 +15,8 @@ struct mouse_input {
 struct window {
   struct mouse_input *mouse_input;
   bool run;
-  int32_t width;
-  int32_t height;
+  uint32_t width;
+  uint32_t height;
 };
 
 struct client_state {

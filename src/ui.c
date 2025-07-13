@@ -92,8 +92,8 @@ ui_element create_checker_board(struct client_state *state, uint32_t x,
   uint32_t *buffer = (uint32_t *)malloc(size * sizeof(uint32_t));
 
   int offset = (int)state->offset % 32;
-  for (int y = 0; y < height; ++y) {
-    for (int x = 0; x < width; ++x) {
+  for (unsigned int y = 0; y < height; ++y) {
+    for (unsigned int x = 0; x < width; ++x) {
       if (((x + offset) + (y + offset) / 8 * 8) % 16 < 8)
         buffer[y * width + x] = 0xFF666666;
       else
@@ -135,12 +135,13 @@ void draw(struct client_state *state) {
   for (int i = 0; i < SIZE_ELEMENTS; ++i) {
     ui_element element = list.elements[i];
 
-    int window_width = state->window_state.width;
-    int window_height = state->window_state.height;
-    for (int y = element.start_y, rel_y = 0; y < element.end_y; ++y, ++rel_y) {
+    unsigned int window_width = state->window_state.width;
+    unsigned int window_height = state->window_state.height;
+    for (unsigned int y = element.start_y, rel_y = 0; y < element.end_y;
+         ++y, ++rel_y) {
       if (y < 0 || y >= window_height)
         continue;
-      for (int x = element.start_x, rel_x = 0; x < element.end_x;
+      for (unsigned int x = element.start_x, rel_x = 0; x < element.end_x;
            ++x, ++rel_x) {
         if (x < 0 || x >= window_width)
           continue;

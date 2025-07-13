@@ -16,6 +16,11 @@ uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
   int height = bitmap->rows;
   int pitch = bitmap->pitch;
   unsigned char *buffer = bitmap->buffer;
+
+  uint8_t R_target = 255;
+  uint8_t G_target = 100;
+  uint8_t B_target = 50;
+
   uint32_t *out_buffer = malloc(height * width * sizeof(uint32_t));
 
   if (bitmap->pixel_mode == FT_PIXEL_MODE_GRAY) {
@@ -24,7 +29,12 @@ uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
       unsigned char *row = buffer + y * pitch;
       for (int x = 0; x < width; x++) {
         unsigned char gray = row[x];
-        uint32_t pixel = (0x00 << 24) | (gray << 16) | (gray << 8) | gray;
+
+        uint8_t r = (uint8_t)(gray * (R_target / 255.0f));
+        uint8_t g = (uint8_t)(gray * (G_target / 255.0f));
+        uint8_t b = (uint8_t)(gray * (B_target / 255.0f));
+
+        uint32_t pixel = (0x00 << 24) | (r << 16) | (g << 8) | b;
         out_buffer[y * width + x] = pixel;
       }
     }
@@ -115,7 +125,8 @@ void draw(struct client_state *state) {
                            state->window_state.mouse_input->mouse_y, 50, 60);
   list.elements[2] = other;
 
-  ui_element character = create_char(state, 100, 200, get_bit_map('7'));
+  ui_element character =
+      create_char(state, 100, 200, get_string_bitmap("Hello world", 100));
   list.elements[3] = character;
 
   for (int i = 0; i < SIZE_ELEMENTS; ++i) {

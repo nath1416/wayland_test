@@ -1,5 +1,7 @@
 #define _POSIX_C_SOURCE 200112L
-
+#include "input.c"
+#include "struct.h"
+#include "ui.c"
 #include "xdg-shell-client-protocol.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -12,7 +14,6 @@
 #include <unistd.h>
 #include <wayland-client-protocol.h>
 #include <wayland-client.h>
-
 /* Shared memory support code */
 static void randname(char *buf) {
   struct timespec ts;
@@ -54,32 +55,7 @@ static int allocate_shm_file(size_t size) {
   return fd;
 }
 
-struct window {
-  int32_t width;
-  int32_t height;
-  bool run;
-};
-
-struct client_state {
-
-  struct wl_display *wl_display;
-  struct wl_registry *wl_registry;
-  struct wl_shm *wl_shm;
-  struct wl_compositor *wl_compositor;
-  struct xdg_wm_base *xdg_wm_base;
-
-  struct wl_surface *wl_surface;
-  struct wl_region *wl_region;
-  struct xdg_surface *xdg_surface;
-  struct xdg_toplevel *xdg_toplevel;
-
-  float offset;
-  uint32_t last_frame;
-  struct window window_state;
-};
-
 static void wl_buffer_release(void *data, struct wl_buffer *wl_buffer) {
-  /* Sent by the compositor when it's no longer using this buffer */
   wl_buffer_destroy(wl_buffer);
 }
 
@@ -99,6 +75,7 @@ static struct wl_buffer *draw_frame(struct client_state *state) {
   }
 
   uint32_t *data = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+  state->pixels = data;
   if (data == MAP_FAILED) {
     close(fd);
     return NULL;
@@ -109,31 +86,32 @@ static struct wl_buffer *draw_frame(struct client_state *state) {
       pool, 0, width, height, stride, WL_SHM_FORMAT_XRGB8888);
   wl_shm_pool_destroy(pool);
   close(fd);
+  draw(state);
 
-  int offset = (int)state->offset % 8;
-  /* Draw checkerboxed background */
-  for (int y = 0; y < height / 2; ++y) {
-    for (int x = 0; x < width / 2; ++x) {
-      if (((x + offset) + (y + offset) / 8 * 8) % 16 < 8)
-        data[y * width + x] = 0xFF666666;
-      else
-        data[y * width + x] = 0xFFEEEEEE;
-    }
-  }
-  for (int y = height - 1; y > height / 2; --y) {
-    for (int x = width - 1; x > width / 2; --x) {
-      if (((x - offset) + (y - offset) / 8 * 8) % 16 < 8)
-        data[y * width + x] = 0xFFEEEEEE;
-      else
-        data[y * width + x] = 0xFF666666;
-    }
-  }
+  // int offset = (int)state->offset % 8;
+  // /* Draw checkerboxed background */
+  // for (int y = 0; y < height / 2; ++y) {
+  //   for (int x = 0; x < width / 2; ++x) {
+  //     if (((x + offset) + (y + offset) / 8 * 8) % 16 < 8)
+  //       data[y * width + x] = 0xFF666666;
+  //     else
+  //       data[y * width + x] = 0xFFEEEEEE;
+  //   }
+  // }
+  // for (int y = height - 1; y > height / 2; --y) {
+  //   for (int x = width - 1; x > width / 2; --x) {
+  //     if (((x - offset) + (y - offset) / 8 * 8) % 16 < 8)
+  //       data[y * width + x] = 0xFFEEEEEE;
+  //     else
+  //       data[y * width + x] = 0xFF666666;
+  //   }
+  // }
 
-  for (int y = 0; y < height / 2 + 1; ++y) {
-    for (int x = width / 2; x < width; ++x) {
-      data[y * width + x] = 0xFFAA00;
-    }
-  }
+  // for (int y = 0; y < height / 2 + 1; ++y) {
+  //   for (int x = width / 2; x < width; ++x) {
+  //     data[y * width + x] = 0xFFAA00;
+  //   }
+  // }
 
   munmap(data, size);
   wl_buffer_add_listener(buffer, &wl_buffer_listener, NULL);
@@ -203,6 +181,9 @@ static void registry_global(void *data, struct wl_registry *wl_registry,
     state->xdg_wm_base =
         wl_registry_bind(wl_registry, name, &xdg_wm_base_interface, 1);
     xdg_wm_base_add_listener(state->xdg_wm_base, &xdg_wm_base_listener, state);
+  } else if (strcmp(interface, wl_seat_interface.name) == 0) {
+    state->wl_seat = wl_registry_bind(wl_registry, name, &wl_seat_interface, 7);
+    wl_seat_add_listener(state->wl_seat, &wl_seat_listener, state);
   }
 }
 
@@ -216,6 +197,8 @@ static void configure(void *data, struct xdg_toplevel *xdg_toplevel,
   struct client_state *state = data;
   state->window_state.height = height;
   state->window_state.width = width;
+
+  // xdg_surface_ack_configure(state->xdg_surface, 1);
 }
 
 static void registry_global_remove(void *data, struct wl_registry *wl_registry,
@@ -226,6 +209,7 @@ static void registry_global_remove(void *data, struct wl_registry *wl_registry,
 static const struct wl_registry_listener wl_registry_listener = {
     .global = registry_global,
     .global_remove = registry_global_remove,
+
 };
 
 static const struct xdg_toplevel_listener xdg_toplevel_listener = {
@@ -234,14 +218,20 @@ static const struct xdg_toplevel_listener xdg_toplevel_listener = {
 };
 
 int main(int argc, char *argv[]) {
-  struct window window_state = {600, 600, true};
+  struct mouse_input mouse_input = {0};
+  struct window window_state = {&mouse_input, true, 600, 600};
   struct client_state state = {0};
   state.window_state = window_state;
   state.window_state.run = true;
+
   state.wl_display = wl_display_connect(NULL);
   state.wl_registry = wl_display_get_registry(state.wl_display);
+
   wl_registry_add_listener(state.wl_registry, &wl_registry_listener, &state);
   wl_display_roundtrip(state.wl_display);
+
+  state.wl_pointer = wl_seat_get_pointer(state.wl_seat);
+  state.wl_keyboard = wl_seat_get_keyboard(state.wl_seat);
 
   state.wl_surface = wl_compositor_create_surface(state.wl_compositor);
   state.wl_region = wl_compositor_create_region(state.wl_compositor);
@@ -254,11 +244,13 @@ int main(int argc, char *argv[]) {
   xdg_toplevel_set_title(state.xdg_toplevel, "Example client");
   wl_surface_commit(state.wl_surface);
 
-  // struct  wl_callback mice = wl_pointer
   struct wl_callback *cb = wl_surface_frame(state.wl_surface);
   wl_callback_add_listener(cb, &wl_surface_frame_listener, &state);
-  // struct wl_callback *close = xdg_toplevel_listener()
+
   xdg_toplevel_add_listener(state.xdg_toplevel, &xdg_toplevel_listener, &state);
+
+  wl_pointer_add_listener(state.wl_pointer, &wl_pointer_listener, &state);
+  wl_keyboard_add_listener(state.wl_keyboard, &wl_keyboard_listener, &state);
 
   while (state.window_state.run) {
     wl_display_dispatch(state.wl_display);

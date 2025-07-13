@@ -5,8 +5,8 @@
 #include <wayland-client.h>
 #include <wayland-util.h>
 #include <xkbcommon/xkbcommon.h>
+#include "input.h"
 
-static const uint8_t MOUSE_OFFSET = 8;
 
 static void wl_seat_capabilities(void *data, struct wl_seat *wl_seat,
                                  uint32_t capabilities) {
@@ -18,7 +18,7 @@ static void wl_seat_name(void *data, struct wl_seat *wl_seat,
   fprintf(stderr, "seat name: %s\n", name);
 }
 
-static const struct wl_seat_listener wl_seat_listener = {
+const struct wl_seat_listener wl_seat_listener = {
     .capabilities = wl_seat_capabilities,
     .name = wl_seat_name,
 };
@@ -55,7 +55,7 @@ static void axis(void *data, struct wl_pointer *wl_pointer, uint32_t time,
 
 static void frame(void *data, struct wl_pointer *wl_pointer) {}
 
-static const struct wl_pointer_listener wl_pointer_listener = {
+const struct wl_pointer_listener wl_pointer_listener = {
     .enter = enter,
     .leave = leave,
     .motion = motion,
@@ -87,7 +87,7 @@ static void modifiers(void *data, struct wl_keyboard *wl_keyboard,
 static void repeat_info(void *data, struct wl_keyboard *wl_keyboard,
                         int32_t rate, int32_t delay) {}
 
-static const struct wl_keyboard_listener wl_keyboard_listener = {
+const struct wl_keyboard_listener wl_keyboard_listener = {
     .keymap = keymap,
     .enter = keyboard_enter,
     .leave = keyboard_leave,

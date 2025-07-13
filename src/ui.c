@@ -1,31 +1,15 @@
-#pragma once
+#include "ui.h"
 #include "struct.h"
 #include <asm-generic/errno-base.h>
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <wayland-util.h>
 
-typedef struct ui_element {
-  int32_t start_x;
-  int32_t start_y;
-  int32_t end_x;
-  int32_t end_y;
-  uint32_t color;
-  bool has_buffer;
-  uint32_t *buffer;
-} ui_element;
-
-typedef struct ui_list {
-  ui_element *elements;
-  size_t size;
-} ui_list;
-
-static bool hover_mouse(struct mouse_input *mouse, uint32_t x, uint32_t y,
-                        uint32_t width, uint32_t height) {
+bool hover_mouse(struct mouse_input *mouse, uint32_t x, uint32_t y,
+                 uint32_t width, uint32_t height) {
   if (!mouse)
     return false;
 
@@ -33,16 +17,14 @@ static bool hover_mouse(struct mouse_input *mouse, uint32_t x, uint32_t y,
           mouse->mouse_y >= y && mouse->mouse_y < y + height);
 }
 
-static ui_element create_header(struct client_state *state, uint32_t x,
-                                uint32_t y) {
+ui_element create_header(struct client_state *state, uint32_t x, uint32_t y) {
   int width = state->window_state.width;
   struct ui_element cords = {x, y, width, y + 20, 0xFF666666, false, NULL};
   return cords;
 }
 
-static ui_element create_checker_board(struct client_state *state, uint32_t x,
-                                       uint32_t y, uint32_t width,
-                                       uint32_t height) {
+ui_element create_checker_board(struct client_state *state, uint32_t x,
+                                uint32_t y, uint32_t width, uint32_t height) {
   int size = width * height;
   uint32_t *buffer = (uint32_t *)malloc(size * sizeof(uint32_t));
 
@@ -60,21 +42,21 @@ static ui_element create_checker_board(struct client_state *state, uint32_t x,
   return elem;
 }
 
-static ui_element create_rect(struct client_state *state, uint32_t x,
-                              uint32_t y, uint32_t width, uint32_t height,
-                              uint32_t color) {
+ui_element create_rect(struct client_state *state, uint32_t x, uint32_t y,
+                       uint32_t width, uint32_t height, uint32_t color) {
   ui_element elem = {x, y, x + width, y + height, color, false, NULL};
   return elem;
 }
 
-static void draw(struct client_state *state) {
+void draw(struct client_state *state) {
 
   uint8_t SIZE_ELEMENTS = 3;
   ui_list list;
   list.size = SIZE_ELEMENTS;
   list.elements = malloc(sizeof(ui_element) * list.size);
 
-  ui_element background = create_rect(state, 0, 0, state->window_state.width, state->window_state.height,0xFFEEEEEE);
+  ui_element background = create_rect(state, 0, 0, state->window_state.width,
+                                      state->window_state.height, 0xFFEEEEEE);
   list.elements[0] = background;
   ui_element header = create_header(state, 0, 0);
   list.elements[1] = header;

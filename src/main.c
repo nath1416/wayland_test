@@ -1,7 +1,7 @@
 #define _POSIX_C_SOURCE 200112L
-#include "input.c"
+#include "input.h"
 #include "struct.h"
-#include "ui.c"
+#include "ui.h"
 #include "xdg-shell-client-protocol.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -14,7 +14,7 @@
 #include <unistd.h>
 #include <wayland-client-protocol.h>
 #include <wayland-client.h>
-/* Shared memory support code */
+
 static void randname(char *buf) {
   struct timespec ts;
   clock_gettime(CLOCK_REALTIME, &ts);

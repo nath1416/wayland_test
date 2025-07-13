@@ -1,14 +1,25 @@
+CC := clang
+CFLAGS := -Wall -g $(shell pkg-config --cflags wayland-client xkbcommon)
+LIBS := $(shell pkg-config --libs wayland-client xkbcommon)
+
+OUT := runme.out
+SRC_DIR := src
+SRC := $(wildcard $(SRC_DIR)/*.c)
+HEADERS := $(wildcard $(SRC_DIR)/*.h)
+
+.PHONY: build run debug clean
 
 
-build:
-	gcc *.c -l wayland-client -Wall -lxkbcommon -o runme.out
+build: $(OUT)
+
+$(OUT): $(SRC)
+	$(CC) $(CFLAGS) -o $(OUT) $(SRC) $(LIBS)
 
 run: build
-	./runme.out
+	./$(OUT)
 
 debug: build
-	WAYLAND_DEBUG=1 ./runme.out
-	
+	WAYLAND_DEBUG=1 ./$(OUT)
 
 clean:
-	rm runme.out
+	rm -f $(OUT)

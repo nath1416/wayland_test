@@ -52,6 +52,9 @@ uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
   } else {
     printf("Oups\n");
   }
+
+  free(bitmap->buffer);
+  free(bitmap);
   return out_buffer;
 }
 

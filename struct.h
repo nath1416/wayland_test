@@ -1,14 +1,15 @@
 
 #pragma once
 #include <stdbool.h>
+#include <stdint.h>
 #include <wayland-client-protocol.h>
 #include <wayland-util.h>
 
 struct mouse_input {
-  double enter_mouse_x;
-  double enter_mouse_y;
-  double mouse_x;
-  double mouse_y;
+  uint32_t enter_mouse_x;
+  uint32_t enter_mouse_y;
+  uint32_t mouse_x;
+  uint32_t mouse_y;
 };
 
 struct window {

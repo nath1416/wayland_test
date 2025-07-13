@@ -1,8 +1,12 @@
 #include "struct.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <wayland-client-protocol.h>
 #include <wayland-client.h>
+#include <wayland-util.h>
 #include <xkbcommon/xkbcommon.h>
+
+static const uint8_t MOUSE_OFFSET = 8;
 
 static void wl_seat_capabilities(void *data, struct wl_seat *wl_seat,
                                  uint32_t capabilities) {
@@ -24,9 +28,9 @@ static void enter(void *data, struct wl_pointer *wl_pointer, uint32_t serial,
                   wl_fixed_t surface_y) {
   struct client_state *state = data;
   state->window_state.mouse_input->enter_mouse_x =
-      wl_fixed_to_double(surface_x);
+      wl_fixed_to_int(surface_x) - MOUSE_OFFSET;
   state->window_state.mouse_input->enter_mouse_y =
-      wl_fixed_to_double(surface_y);
+      wl_fixed_to_int(surface_y) - MOUSE_OFFSET;
 }
 
 static void leave(void *data, struct wl_pointer *wl_pointer, uint32_t serial,
@@ -35,11 +39,10 @@ static void leave(void *data, struct wl_pointer *wl_pointer, uint32_t serial,
 static void motion(void *data, struct wl_pointer *wl_pointer, uint32_t time,
                    wl_fixed_t surface_x, wl_fixed_t surface_y) {
   struct client_state *state = data;
-  state->window_state.mouse_input->mouse_x = wl_fixed_to_double(surface_x);
-  state->window_state.mouse_input->mouse_y = wl_fixed_to_double(surface_y);
-
-  //   printf("mouse_x %f, ", state->window_state.mouse_input->mouse_x);
-  //   printf("mouse_y %f\n", state->window_state.mouse_input->mouse_y);
+  state->window_state.mouse_input->mouse_x =
+      wl_fixed_to_int(surface_x) - MOUSE_OFFSET;
+  state->window_state.mouse_input->mouse_y =
+      wl_fixed_to_int(surface_y) - MOUSE_OFFSET;
 }
 
 static void button(void *data, struct wl_pointer *wl_pointer, uint32_t serial,

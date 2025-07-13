@@ -1,7 +1,7 @@
 
 
 build:
-	gcc *.c -l wayland-client -lxkbcommon -o runme.out
+	gcc *.c -l wayland-client -Wall -lxkbcommon -o runme.out
 
 run: build
 	./runme.out

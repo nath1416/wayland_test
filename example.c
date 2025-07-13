@@ -86,32 +86,8 @@ static struct wl_buffer *draw_frame(struct client_state *state) {
       pool, 0, width, height, stride, WL_SHM_FORMAT_XRGB8888);
   wl_shm_pool_destroy(pool);
   close(fd);
+
   draw(state);
-
-  // int offset = (int)state->offset % 8;
-  // /* Draw checkerboxed background */
-  // for (int y = 0; y < height / 2; ++y) {
-  //   for (int x = 0; x < width / 2; ++x) {
-  //     if (((x + offset) + (y + offset) / 8 * 8) % 16 < 8)
-  //       data[y * width + x] = 0xFF666666;
-  //     else
-  //       data[y * width + x] = 0xFFEEEEEE;
-  //   }
-  // }
-  // for (int y = height - 1; y > height / 2; --y) {
-  //   for (int x = width - 1; x > width / 2; --x) {
-  //     if (((x - offset) + (y - offset) / 8 * 8) % 16 < 8)
-  //       data[y * width + x] = 0xFFEEEEEE;
-  //     else
-  //       data[y * width + x] = 0xFF666666;
-  //   }
-  // }
-
-  // for (int y = 0; y < height / 2 + 1; ++y) {
-  //   for (int x = width / 2; x < width; ++x) {
-  //     data[y * width + x] = 0xFFAA00;
-  //   }
-  // }
 
   munmap(data, size);
   wl_buffer_add_listener(buffer, &wl_buffer_listener, NULL);
@@ -121,6 +97,8 @@ static struct wl_buffer *draw_frame(struct client_state *state) {
 static void xdg_surface_configure(void *data, struct xdg_surface *xdg_surface,
                                   uint32_t serial) {
   struct client_state *state = data;
+  if (state->window_state.width <= 0 || state->window_state.height <= 0)
+    return; // Don't ack yet until size is set
   xdg_surface_ack_configure(xdg_surface, serial);
 
   struct wl_buffer *buffer = draw_frame(state);

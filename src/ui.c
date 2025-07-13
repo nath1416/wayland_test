@@ -1,12 +1,49 @@
 #include "ui.h"
+#include "font.h"
+#include "freetype/ftimage.h"
 #include "struct.h"
 #include <asm-generic/errno-base.h>
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <wayland-util.h>
+
+uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
+  int width = bitmap->width;
+  int height = bitmap->rows;
+  int pitch = bitmap->pitch;
+  unsigned char *buffer = bitmap->buffer;
+  uint32_t *out_buffer = malloc(height * width * sizeof(uint32_t));
+
+  if (bitmap->pixel_mode == FT_PIXEL_MODE_GRAY) {
+
+    for (int y = 0; y < height; y++) {
+      unsigned char *row = buffer + y * pitch;
+      for (int x = 0; x < width; x++) {
+        unsigned char gray = row[x];
+        uint32_t pixel = (0x00 << 24) | (gray << 16) | (gray << 8) | gray;
+        out_buffer[y * width + x] = pixel;
+      }
+    }
+  } else if (bitmap->pixel_mode == FT_PIXEL_MODE_MONO) {
+    for (int y = 0; y < height; y++) {
+      unsigned char *row = buffer + y * pitch;
+      for (int x = 0; x < width; x++) {
+        unsigned char byte = row[x / 8];
+        int bit = 7 - (x % 8);
+        int pixel_on = (byte >> bit) & 1;
+        uint32_t pixel = pixel_on ? 0x00FFFFFF : 0x00000000;
+        out_buffer[y * width + x] = pixel;
+      }
+    }
+  } else {
+    printf("Oups\n");
+  }
+  return out_buffer;
+}
 
 bool hover_mouse(struct mouse_input *mouse, uint32_t x, uint32_t y,
                  uint32_t width, uint32_t height) {
@@ -21,6 +58,19 @@ ui_element create_header(struct client_state *state, uint32_t x, uint32_t y) {
   int width = state->window_state.width;
   struct ui_element cords = {x, y, width, y + 20, 0xFF666666, false, NULL};
   return cords;
+}
+
+ui_element create_char(struct client_state *state, uint32_t x, uint32_t y,
+                       FT_Bitmap *map) {
+  // map.buffer
+  struct ui_element character = {x,
+                                 y,
+                                 x + map->width,
+                                 y + map->rows,
+                                 0x0,
+                                 true,
+                                 convert_ft_bitmap_to_xrgb8888(map)};
+  return character;
 }
 
 ui_element create_checker_board(struct client_state *state, uint32_t x,
@@ -50,7 +100,7 @@ ui_element create_rect(struct client_state *state, uint32_t x, uint32_t y,
 
 void draw(struct client_state *state) {
 
-  uint8_t SIZE_ELEMENTS = 3;
+  uint8_t SIZE_ELEMENTS = 4;
   ui_list list;
   list.size = SIZE_ELEMENTS;
   list.elements = malloc(sizeof(ui_element) * list.size);
@@ -64,6 +114,9 @@ void draw(struct client_state *state) {
       create_checker_board(state, state->window_state.mouse_input->mouse_x,
                            state->window_state.mouse_input->mouse_y, 50, 60);
   list.elements[2] = other;
+
+  ui_element character = create_char(state, 100, 200, get_bit_map('7'));
+  list.elements[3] = character;
 
   for (int i = 0; i < SIZE_ELEMENTS; ++i) {
     ui_element element = list.elements[i];

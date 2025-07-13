@@ -1,5 +1,6 @@
 #pragma once
 
+#include "font.h"
 #include "struct.h"
 #include <stdbool.h>
 #include <stdint.h>

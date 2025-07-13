@@ -1,6 +1,6 @@
 CC := clang
-CFLAGS := -Wall -g $(shell pkg-config --cflags wayland-client xkbcommon)
-LIBS := $(shell pkg-config --libs wayland-client xkbcommon)
+CFLAGS := -Wall -g $(shell pkg-config --cflags wayland-client xkbcommon freetype2)
+LIBS := $(shell pkg-config --libs wayland-client xkbcommon freetype2)
 
 OUT := runme.out
 SRC_DIR := src

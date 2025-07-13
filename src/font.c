@@ -5,8 +5,7 @@
 #include <unistd.h>
 #include FT_FREETYPE_H
 
-// Helper function: create a blank bitmap with given width and height
-FT_Bitmap *create_blank_bitmap(int width, int height) {
+FT_Bitmap *create_grayscale_blank_bitmap(int width, int height) {
   FT_Bitmap *bmp = malloc(sizeof(FT_Bitmap));
   if (!bmp)
     return NULL;
@@ -14,20 +13,18 @@ FT_Bitmap *create_blank_bitmap(int width, int height) {
   memset(bmp, 0, sizeof(FT_Bitmap));
   bmp->width = width;
   bmp->rows = height;
-  bmp->pixel_mode = FT_PIXEL_MODE_GRAY; // grayscale 8-bit per pixel
-  bmp->pitch = width; // pitch = number of bytes per row, since 8-bit grayscale
-                      // = 1 byte per pixel
+  bmp->pixel_mode = FT_PIXEL_MODE_GRAY;
+  bmp->pitch = width;
 
   bmp->buffer = malloc(width * height);
   if (!bmp->buffer) {
     free(bmp);
     return NULL;
   }
-  memset(bmp->buffer, 0, width * height); // blank buffer
+  memset(bmp->buffer, 0, width * height);
   return bmp;
 }
 
-// Render a full string into one bitmap (grayscale 8-bit)
 FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
   if (!str)
     return NULL;
@@ -105,7 +102,8 @@ FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
   }
 
   // Create blank bitmap to hold full string
-  FT_Bitmap *string_bitmap = create_blank_bitmap(total_width, total_height);
+  FT_Bitmap *string_bitmap =
+      create_grayscale_blank_bitmap(total_width, total_height);
   if (!string_bitmap) {
     fprintf(stderr, "Failed to allocate string bitmap\n");
     FT_Done_Face(face);
@@ -156,11 +154,9 @@ FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
       }
     }
 
-    // Move pen by advance
     pen_x += g->advance.x >> 6;
   }
 
-  // Cleanup
   FT_Done_Face(face);
   FT_Done_FreeType(ft);
 

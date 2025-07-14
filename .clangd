@@ -1,6 +1,6 @@
 CompileFlags:
   Add: 
     - -I/usr/include/freetype2
-    - -std=c11             # or -std=c++17 if you use C++
+    - -std=c11
     - -Wall
     - -Wextra

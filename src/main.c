@@ -2,12 +2,13 @@
 #include "input.h"
 #include "struct.h"
 #include "ui.h"
-#include "xdg-shell-client-protocol.h"
+#include "xdg-shell.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <time.h>
@@ -47,7 +48,7 @@ static int allocate_shm_file(size_t size) {
   int ret;
   do {
     ret = ftruncate(fd, size);
-  } while (ret < 0 && errno == EINTR);  // if (new_pixel == 0)
+  } while (ret < 0 && errno == EINTR); // if (new_pixel == 0)
   //   return;
   if (ret < 0) {
     close(fd);
@@ -231,8 +232,7 @@ int main(int argc, char *argv[]) {
   wl_pointer_add_listener(state.wl_pointer, &wl_pointer_listener, &state);
   wl_keyboard_add_listener(state.wl_keyboard, &wl_keyboard_listener, &state);
 
-  while (state.window_state.run) {
-    wl_display_dispatch(state.wl_display);
+  while (state.window_state.run && wl_display_dispatch(state.wl_display)) {
   }
 
   printf("exit\n");

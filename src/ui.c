@@ -11,7 +11,7 @@
 #include <unistd.h>
 #include <wayland-util.h>
 
-uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
+uint32_t *convert_ft_bitmap_to_argb8888(FT_Bitmap *bitmap) {
   int width = bitmap->width;
   int height = bitmap->rows;
   int pitch = bitmap->pitch;
@@ -35,6 +35,9 @@ uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
         uint8_t b = (uint8_t)(gray * (B_target / 255.0f));
 
         uint32_t pixel = (0xFF << 24) | (r << 16) | (g << 8) | b;
+        if (r == 0 && g == 0 && b == 0) {
+          pixel = BACKGROUND_COLOR;
+        }
         out_buffer[y * width + x] = pixel;
       }
     }
@@ -53,8 +56,6 @@ uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
     printf("Oups\n");
   }
 
-  free(bitmap->buffer);
-  free(bitmap);
   return out_buffer;
 }
 
@@ -74,15 +75,12 @@ ui_element create_header(struct client_state *state, uint32_t x, uint32_t y) {
 }
 
 ui_element create_char(struct client_state *state, uint32_t x, uint32_t y,
-                       FT_Bitmap *map) {
-  // map.buffer
-  struct ui_element character = {x,
-                                 y,
-                                 x + map->width,
-                                 y + map->rows,
-                                 0x0,
-                                 true,
-                                 convert_ft_bitmap_to_xrgb8888(map)};
+                       FT_Bitmap *bitmap) {
+  uint32_t *char_buffer = convert_ft_bitmap_to_argb8888(bitmap);
+  struct ui_element character = {x,   y,    x + bitmap->width, y + bitmap->rows,
+                                 0x0, true, char_buffer};
+  free(bitmap->buffer);
+  free(bitmap);
   return character;
 }
 
@@ -112,7 +110,7 @@ ui_element create_rect(struct client_state *state, uint32_t x, uint32_t y,
 }
 
 void apply_color(uint32_t *pixels, uint32_t pixel_index, uint32_t new_pixel) {
-  if (new_pixel == 0){
+  if (new_pixel == 0) {
     return;
   }
 
@@ -126,8 +124,9 @@ void draw(struct client_state *state) {
   list.size = SIZE_ELEMENTS;
   list.elements = malloc(sizeof(ui_element) * list.size);
 
-  ui_element background = create_rect(state, 0, 0, state->window_state.width,
-                                      state->window_state.height, BACKGROUND_COLOR);
+  ui_element background =
+      create_rect(state, 0, 0, state->window_state.width,
+                  state->window_state.height, BACKGROUND_COLOR);
   list.elements[0] = background;
   ui_element header = create_header(state, 0, 0);
   list.elements[1] = header;
@@ -161,7 +160,6 @@ void draw(struct client_state *state) {
         } else {
           // state->pixels[pixel_index] = element.color;
           apply_color(state->pixels, pixel_index, element.color);
-
         }
       }
     }

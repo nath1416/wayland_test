@@ -47,7 +47,8 @@ static int allocate_shm_file(size_t size) {
   int ret;
   do {
     ret = ftruncate(fd, size);
-  } while (ret < 0 && errno == EINTR);
+  } while (ret < 0 && errno == EINTR);  // if (new_pixel == 0)
+  //   return;
   if (ret < 0) {
     close(fd);
     return -1;
@@ -83,7 +84,7 @@ static struct wl_buffer *draw_frame(struct client_state *state) {
 
   struct wl_shm_pool *pool = wl_shm_create_pool(state->wl_shm, fd, size);
   struct wl_buffer *buffer = wl_shm_pool_create_buffer(
-      pool, 0, width, height, stride, WL_SHM_FORMAT_XRGB8888);
+      pool, 0, width, height, stride, WL_SHM_FORMAT_ARGB8888);
   wl_shm_pool_destroy(pool);
   close(fd);
 

@@ -6,6 +6,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#define  BACKGROUND_COLOR 0x00FFFFF1
+
 typedef struct ui_element {
   uint32_t start_x;
   uint32_t start_y;

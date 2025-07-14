@@ -1,3 +1,4 @@
+#include "input.h"
 #include "struct.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -5,13 +6,9 @@
 #include <wayland-client.h>
 #include <wayland-util.h>
 #include <xkbcommon/xkbcommon.h>
-#include "input.h"
-
 
 static void wl_seat_capabilities(void *data, struct wl_seat *wl_seat,
-                                 uint32_t capabilities) {
-  struct client_state *state = data;
-}
+                                 uint32_t capabilities) {}
 
 static void wl_seat_name(void *data, struct wl_seat *wl_seat,
                          const char *name) {

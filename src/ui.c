@@ -34,7 +34,7 @@ uint32_t *convert_ft_bitmap_to_xrgb8888(FT_Bitmap *bitmap) {
         uint8_t g = (uint8_t)(gray * (G_target / 255.0f));
         uint8_t b = (uint8_t)(gray * (B_target / 255.0f));
 
-        uint32_t pixel = (0x00 << 24) | (r << 16) | (g << 8) | b;
+        uint32_t pixel = (0xFF << 24) | (r << 16) | (g << 8) | b;
         out_buffer[y * width + x] = pixel;
       }
     }
@@ -111,6 +111,14 @@ ui_element create_rect(struct client_state *state, uint32_t x, uint32_t y,
   return elem;
 }
 
+void apply_color(uint32_t *pixels, uint32_t pixel_index, uint32_t new_pixel) {
+  if (new_pixel == 0){
+    return;
+  }
+
+  pixels[pixel_index] = new_pixel;
+}
+
 void draw(struct client_state *state) {
 
   uint8_t SIZE_ELEMENTS = 4;
@@ -119,7 +127,7 @@ void draw(struct client_state *state) {
   list.elements = malloc(sizeof(ui_element) * list.size);
 
   ui_element background = create_rect(state, 0, 0, state->window_state.width,
-                                      state->window_state.height, 0xFFEEEEEE);
+                                      state->window_state.height, BACKGROUND_COLOR);
   list.elements[0] = background;
   ui_element header = create_header(state, 0, 0);
   list.elements[1] = header;
@@ -145,12 +153,15 @@ void draw(struct client_state *state) {
            ++x, ++rel_x) {
         if (x < 0 || x >= window_width)
           continue;
-        int pixel_index = y * window_width + x;
+        uint32_t pixel_index = y * window_width + x;
         if (element.has_buffer) {
-          state->pixels[pixel_index] =
+          uint32_t new_color =
               element.buffer[rel_y * (element.end_x - element.start_x) + rel_x];
+          apply_color(state->pixels, pixel_index, new_color);
         } else {
-          state->pixels[pixel_index] = element.color;
+          // state->pixels[pixel_index] = element.color;
+          apply_color(state->pixels, pixel_index, element.color);
+
         }
       }
     }

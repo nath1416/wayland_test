@@ -1,4 +1,8 @@
-*.out
+runme
+proto/
+CMakeFiles/
 build/
 xdg/
 src/xdg-shell*
+*.a
+.cache/

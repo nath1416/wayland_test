@@ -1,0 +1,38 @@
+[
+{
+  "directory": "/home/nathan/Documents/Projects/wayland",
+  "command": "/usr/bin/cc    -o CMakeFiles/protocols.dir/proto/src/xdg-shell.c.o -c /home/nathan/Documents/Projects/wayland/proto/src/xdg-shell.c",
+  "file": "/home/nathan/Documents/Projects/wayland/proto/src/xdg-shell.c",
+  "output": "CMakeFiles/protocols.dir/proto/src/xdg-shell.c.o"
+},
+{
+  "directory": "/home/nathan/Documents/Projects/wayland",
+  "command": "/usr/bin/cc  -I/usr/include/freetype2  -o CMakeFiles/runme.dir/src/font.c.o -c /home/nathan/Documents/Projects/wayland/src/font.c",
+  "file": "/home/nathan/Documents/Projects/wayland/src/font.c",
+  "output": "CMakeFiles/runme.dir/src/font.c.o"
+},
+{
+  "directory": "/home/nathan/Documents/Projects/wayland",
+  "command": "/usr/bin/cc  -I/usr/include/freetype2  -o CMakeFiles/runme.dir/src/input.c.o -c /home/nathan/Documents/Projects/wayland/src/input.c",
+  "file": "/home/nathan/Documents/Projects/wayland/src/input.c",
+  "output": "CMakeFiles/runme.dir/src/input.c.o"
+},
+{
+  "directory": "/home/nathan/Documents/Projects/wayland",
+  "command": "/usr/bin/cc  -I/usr/include/freetype2  -o CMakeFiles/runme.dir/src/main.c.o -c /home/nathan/Documents/Projects/wayland/src/main.c",
+  "file": "/home/nathan/Documents/Projects/wayland/src/main.c",
+  "output": "CMakeFiles/runme.dir/src/main.c.o"
+},
+{
+  "directory": "/home/nathan/Documents/Projects/wayland",
+  "command": "/usr/bin/cc  -I/usr/include/freetype2  -o CMakeFiles/runme.dir/src/ui.c.o -c /home/nathan/Documents/Projects/wayland/src/ui.c",
+  "file": "/home/nathan/Documents/Projects/wayland/src/ui.c",
+  "output": "CMakeFiles/runme.dir/src/ui.c.o"
+},
+{
+  "directory": "/home/nathan/Documents/Projects/wayland",
+  "command": "/usr/bin/cc  -I/usr/include/freetype2  -o CMakeFiles/runme.dir/src/xdg-shell.c.o -c /home/nathan/Documents/Projects/wayland/src/xdg-shell.c",
+  "file": "/home/nathan/Documents/Projects/wayland/src/xdg-shell.c",
+  "output": "CMakeFiles/runme.dir/src/xdg-shell.c.o"
+}
+]

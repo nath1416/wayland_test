@@ -39,7 +39,7 @@ FT_Bitmap *get_string_bitmap(const char *str, int font_size) {
     return NULL;
   }
 
-  error = FT_New_Face(ft, "/usr/share/fonts/TTF/DejaVuSans.ttf", 0, &face);
+  error = FT_New_Face(ft, "/usr/share/fonts/TTF/CousineNerdFont-Bold.ttf", 0, &face);
   if (error == FT_Err_Unknown_File_Format) {
     fprintf(stderr, "Unsupported font format\n");
     FT_Done_FreeType(ft);

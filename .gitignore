@@ -6,3 +6,7 @@ xdg/
 src/xdg-shell*
 *.a
 .cache/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
